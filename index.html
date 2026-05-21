@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sắp Xếp Câu Tiếng Anh</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --hover-color: #45a049;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        select {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            flex-grow: 1;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            color: white;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--hover-color);
+        }
+
+        .btn-reset {
+            background-color: #e74c3c;
+        }
+
+        .btn-reset:hover {
+            background-color: #c0392b;
+        }
+
+        .sortable-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+        }
+
+        .sortable-list li {
+            background-color: #fdfdfd;
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 5px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .sortable-list li:active {
+            cursor: grabbing;
+        }
+
+        .sortable-list li.dragging {
+            opacity: 0.5;
+            background-color: #e8f4f8;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .drag-icon {
+            margin-right: 15px;
+            color: #999;
+            font-size: 20px;
+        }
+
+        #result-message {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Luyện Tập Sắp Xếp Câu</h1>
+    
+    <div class="controls">
+        <select id="topic-select">
+            </select>
+        <button class="btn btn-reset" onclick="loadCurrentTopic()">Tạo lại</button>
+    </div>
+
+    <ul class="sortable-list" id="sentence-list">
+        </ul>
+
+    <div style="text-align: center;">
+        <button class="btn" onclick="checkAnswer()">Kiểm tra đáp án</button>
+    </div>
+
+    <div id="result-message"></div>
+</div>
+
+<script>
+    // Dữ liệu các Topic (Đã sắp xếp theo đúng thứ tự chuẩn)
+    // Bạn có thể tiếp tục thêm các Topic 4, 5, 6... vào mảng này theo cú pháp tương tự.
+    const topicsData = [
+    {
+        id: 1,
+        title: "Topic 1: weekend activities",
+        correctOrder: [
+            "1. It started early on Saturday morning with a ten- mile race for adults.",
+            "2. Sixty men and women ran in this, and Ms Kamur won with a very fast time",
+            "3. After receiving the prize, the children's activities and competitions began.",
+            "4. These activities included football, jumping, and swimming, and they had lots of fun.",
+            "5. They were all very hungry after all these, so they enjoyed tasty food and drinks with their parents"
+        ]
+    },
+    {
+        id: 2,
+        title: "Topic 2: film",
+        correctOrder: [
+            "1. The films in that period were different from the films of today.",
+            "2. This is because they were black and white, and there was no sound.",
+            "3. In addition to these technical limitations, film producers also had a very low budget",
+            "4. This lack of money mostly affected actors, and they didn't earn much",
+            "5. Things have changed over time, and some of them have earned millions of dollars after appearing in films"
+        ]
+    },
+    {
+        id: 3,
+        title: "Topic 3: Transportation",
+        correctOrder: [
+            "1. In the past, transportation was only available to the rich",
+            "2. The invention of cars and trains had changed everything and made travelling cheaper.",
+            "3. After these two means of transport, travelling becomes even easier with aero planes",
+            "4. Because flying with them is so fast, more people now go abroad for holiday and business.",
+            "5. It is more convenient to travel to other part of the world due to the improvement in transports"
+        ]
+    },
+    {
+        id: 4,
+        title: "Topic 4: New Café in Town",
+        correctOrder: [
+            "0. Last week I went to a new opening cafe on Corner Street",
+            "1. It was full of people, and the staff were working hard on their first day.",
+            "2. Despite the crowd, they found me a nice table and brought me a menu.",
+            "3. When I first looked at the menu, I was disappointed since I hoped to see a variety of dishes.",
+            "4. I had to choose one of those, so I decided to choose the most expensive sandwich.",
+            "5. It was really good with cheese topping, and I would definitely go back to this place."
+        ]
+    },
+    {
+        id: 5,
+        title: "Topic 5: Writing about a place",
+        correctOrder: [
+            "1. Before starting writing, you need to do research and find out more details about the country",
+            "2. It must include data like its people, language, and its culture",
+            "3. It may not have enough those information, but still you can find similar ones",
+            "4. You can compare these three areas with your own country",
+            "5. This comparison can help you find similar understanding between the two nations"
+        ]
+    },
+    {
+        id: 6,
+        title: "Topic 6: A famous singer",
+        correctOrder: [
+            "0. Michael Jakman is a famous stage singer and performer.",
+            "- Before becoming famous at a young age, he studied art and music at high school",
+            "- During this education, he started to perform on stage",
+            "- During his performances on stage, he likes to wear colorful clothes and paint his face.",
+            "- This strange ways of dressing and his songs attracted people's attention",
+            "- They started to follow him on social media and he is now very famous"
+        ]
+    },
+    {
+        id: 7,
+        title: "Topic 7: Thuyết trình (presentation)",
+        correctOrder: [
+            "- First, we prepare materials for our group presentation.",
+            "- Then, we present our topic for five minutes.",
+            "- During the presentation, we use pictures and our own words to explain the ideas.",
+            "- After the presentation, the other students ask questions.",
+            "- Finally, group members take turns answering the questions."
+        ]
+    },
+    {
+        id: 8,
+        title: "Topic 8: Workplace Evolution",
+        correctOrder: [
+            "1. In the past, employees followed strict nine-to-five schedules.",
+            "2. Limited technology once restricted remote work possibilities.",
+            "3. Modern workplaces are adopting more flexible work models.",
+            "4. Managers now use software to track project progress remotely.",
+            "5. Today, companies experiment with shorter workweeks to boost productivity."
+        ]
+    },
+    {
+        id: 9,
+        title: "Topic 9: music festivals",
+        correctOrder: [
+            "0. Last Saturday, a live music show was held in town park",
+            "- The local authority planned, sponsored, and paid for everything.",
+            "- Because it was free, more than 5,000 people attended",
+            "- Many of them arrived early and visited nearby shops while they were waiting for it to begin.",
+            "- The staff there had a busy day, but they were able to close early and watch the famous singer perform.",
+            "- He performed for two hours and everyone had great fun"
+        ]
+    },
+    {
+        id: 10,
+        title: "Topic 10: end of term project",
+        correctOrder: [
+            "0. This semester we have studied several chapters about local history in the class",
+            "- For end of term project, you need to choose at least 2 of these",
+            "- It needs to include relevant images and your own text about the topic",
+            "- Then you need to use images and written work to create a presentation",
+            "- Your presentation offer your key points and you have around 5 minutes to talk",
+            "- After this time, other students are able to ask questions and you need to answer them"
+        ]
+    },
+    {
+        id: 11,
+        title: "Topic 11: The first American woman in space",
+        correctOrder: [
+            "0. Her father was a skilled worker and her mother was a teacher",
+            "1. With the support from parents, Mae went to university to study Science",
+            "2. Her degree allows her to get a seat on the training course in the USA.",
+            "3. This is about space and it helps her to become a member of a research team.",
+            "4. As a part of this group, she traveled in space and did a lot of experiments there",
+            "5. Some of those were about growing plants and some animals in a spaceship."
+        ]
+    },
+    {
+        id: 12,
+        title: "Topic 12: Artificial Intelligence",
+        correctOrder: [
+            "Over the past decade, artificial intelligence has revolutionized various industries.",
+            "The early AI systems were limited to simple pattern recognition tasks.",
+            "High computational costs previously hindered the development of AI.",
+            "Nowadays, AI engineers build advanced models for complex tasks such as language translation.",
+            "Modern AI tools help businesses to analyze data and make better decisions."
+        ]
+    },
+    {
+        id: 13,
+        title: "Topic 13: University/College Welcome Day",
+        correctOrder: [
+            "0. All students will attend the welcoming day on Monday, the 19th.",
+            "The day will begin at 10 a.m in the morning with a short presentation.",
+            "At the end of this talk, you will meet the heads of departments and teachers.",
+            "These staff members will give you a guided tour in the buildings and our sport facilities in small groups",
+            "During this visit, you will need to stay with these students until lunch break.",
+            "This meal will be provided on the second floor of the engineering building"
+        ]
+    }
+];
+
+    const topicSelect = document.getElementById('topic-select');
+    const sentenceList = document.getElementById('sentence-list');
+    const resultMessage = document.getElementById('result-message');
+
+    let currentTopicIndex = 0;
+
+    // Khởi tạo ứng dụng
+    function init() {
+        topicsData.forEach((topic, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = topic.title;
+            topicSelect.appendChild(option);
+        });
+
+        topicSelect.addEventListener('change', (e) => {
+            currentTopicIndex = e.target.value;
+            loadCurrentTopic();
+        });
+
+        loadCurrentTopic();
+    }
+
+    // Tải dữ liệu của topic hiện tại
+    function loadCurrentTopic() {
+        resultMessage.style.display = 'none';
+        sentenceList.innerHTML = '';
+        
+        const topic = topicsData[currentTopicIndex];
+        // Tạo một bản sao và xáo trộn mảng để người dùng sắp xếp lại
+        const shuffledSentences = shuffleArray([...topic.correctOrder]);
+
+        shuffledSentences.forEach((sentence, index) => {
+            const li = document.createElement('li');
+            li.setAttribute('draggable', 'true');
+            li.dataset.originalText = sentence; // Lưu text gốc để đối chiếu
+            li.innerHTML = `<span class="drag-icon">≡</span> <span>${sentence}</span>`;
+            
+            // Thêm các sự kiện Drag & Drop
+            li.addEventListener('dragstart', handleDragStart);
+            li.addEventListener('dragover', handleDragOver);
+            li.addEventListener('drop', handleDrop);
+            li.addEventListener('dragenter', handleDragEnter);
+            li.addEventListener('dragleave', handleDragLeave);
+            li.addEventListener('dragend', handleDragEnd);
+
+            sentenceList.appendChild(li);
+        });
+    }
+
+    // Thuật toán xáo trộn mảng (Fisher-Yates)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // --- Logic Drag and Drop (Kéo thả) ---
+    let dragSrcEl = null;
+
+    function handleDragStart(e) {
+        this.classList.add('dragging');
+        dragSrcEl = this;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/html', this.innerHTML);
+        e.dataTransfer.setData('text/plain', this.dataset.originalText);
+    }
+
+    function handleDragOver(e) {
+        if (e.preventDefault) {
+            e.preventDefault(); // Cần thiết để cho phép drop
+        }
+        e.dataTransfer.dropEffect = 'move';
+        return false;
+    }
+
+    function handleDragEnter(e) {
+        this.classList.add('over');
+    }
+
+    function handleDragLeave(e) {
+        this.classList.remove('over');
+    }
+
+    function handleDrop(e) {
+        if (e.stopPropagation) {
+            e.stopPropagation(); 
+        }
+
+        // Hoán đổi nội dung và dataset nếu phần tử nguồn khác phần tử đích
+        if (dragSrcEl !== this) {
+            dragSrcEl.innerHTML = this.innerHTML;
+            dragSrcEl.dataset.originalText = this.dataset.originalText;
+            
+            this.innerHTML = e.dataTransfer.getData('text/html');
+            this.dataset.originalText = e.dataTransfer.getData('text/plain');
+        }
+        return false;
+    }
+
+    function handleDragEnd(e) {
+        this.classList.remove('dragging');
+        const items = document.querySelectorAll('.sortable-list li');
+        items.forEach(item => item.classList.remove('over'));
+    }
+
+    // --- Logic Kiểm tra Đáp án ---
+    function checkAnswer() {
+        const currentOrderElements = document.querySelectorAll('.sortable-list li');
+        const currentOrder = Array.from(currentOrderElements).map(li => li.dataset.originalText);
+        const correctOrder = topicsData[currentTopicIndex].correctOrder;
+
+        let isCorrect = true;
+        for (let i = 0; i < correctOrder.length; i++) {
+            if (currentOrder[i] !== correctOrder[i]) {
+                isCorrect = false;
+                break;
+            }
+        }
+
+        resultMessage.style.display = 'block';
+        if (isCorrect) {
+            resultMessage.textContent = "🎉 Chính xác! Bạn đã sắp xếp đúng toàn bộ.";
+            resultMessage.className = "success";
+        } else {
+            resultMessage.textContent = "❌ Vẫn còn vị trí chưa đúng. Hãy thử sắp xếp lại nhé!";
+            resultMessage.className = "error";
+        }
+    }
+
+    // Khởi chạy
+    init();
+</script>
+
+</body>
+</html>
